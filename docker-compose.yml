@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  localai:
+    image: uzairqaiser5/localai-custom:latest
+    container_name: localai
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models
+    environment:
+      - MODELS_PATH=/models
+      - MODEL_NAME=llama3
+      - THREADS=4
+      - CONTEXT_SIZE=2048
+      - LOCALAI_UI=false
+    restart: unless-stopped
+
+  anythingllm:
+    image: uzairqaiser5/anythingllm-custom:latest
+    container_name: anythingllm
+    ports:
+      - "3001:3001"
+    environment:
+      - OPENAI_API_KEY=sk-local-fake
+      - USE_SERVER_API=true
+      - CUSTOM_OPENAI_API_HOST=http://localai:8080/v1
+      - STORAGE_DIR=/app/storage
+    volumes:
+      - ./anythingllm_storage:/app/storage
+    depends_on:
+      - localai
+    restart: unless-stopped
+
